@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 import logo from "../../../public/logo.png";
 import { ClassroomBuilding, MainBuilding, PAVEMENT, ROOM_TOP } from "./buildings";
+import { CAMERA_DAMPING, FLIGHT_STIFFNESS, dampFactor, frameSeconds, springStep } from "./camera-motion";
 import { graphics } from "./device";
 import { type BurstPlace, Figures, type MarkerSpot, Patrols, Pulse, SceneStats, StarBursts, type Walker } from "./motion";
 import { Arena, Crates, RoadDashes, type Spot, Trees } from "./scene-props";
@@ -53,10 +54,8 @@ const CAMERA = { position: defaultOffset().toArray(), zoom: 14, near: 1, far: 40
 type Controls = { target: Vector3; update: () => void; addEventListener: (type: string, listener: () => void) => void; removeEventListener: (type: string, listener: () => void) => void };
 type Motion = { offset: Vector3 | null; zoom: number | null; target: Vector3 | null };
 const STILL: Motion = { offset: null, zoom: null, target: null };
-/** Một chuyến bay tới đối tượng được chọn: điểm nhìn và mức zoom đi từ `from` tới `to` trong FLIGHT_MS. */
-type Tween = { from: Vector3; to: Vector3; fromZoom: number; toZoom: number; start: number };
-const FLIGHT_MS = 1000;
-const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+/** Chuyến bay tới đối tượng được chọn. Vận tốc được giữ để đổi đích giữa đường thì bay tiếp, không khựng lại. */
+type Flight = { to: Vector3; toZoom: number; velocity: Vector3; zoomVelocity: number };
 
 /** Vị trí cây: dải đất phía tây và phía bắc sau các dãy nhà, lề ngoài hai con đường, và ba góc sân. */
 function treeSpots(campus: Campus): Spot[] {
@@ -143,7 +142,7 @@ function Ground({ campus, theme, shadows }: { campus: Campus; theme: SceneTheme;
 
 /**
  * Điều khiển máy quay trực giao: canh cảnh vào vùng không bị thẻ nổi che, thực hiện các lệnh của cột nút (phóng to, thu nhỏ,
- * xoay, đặt lại, về tòa nhà chính), bay tới đối tượng vừa được chọn (khoảng 1 giây, vào chậm ra chậm), và giữ điểm nhìn
+ * xoay, đặt lại, về tòa nhà chính), bay tới đối tượng vừa được chọn (khoảng 0,7 giây), và giữ điểm nhìn
  * trong phạm vi khuôn viên.
  */
 function CameraRig({
@@ -167,7 +166,9 @@ function CameraRig({
   const motion = useRef<Motion>(STILL);
   const fit = useRef({ key: "", zoom: 14, ready: false });
   const pendingFlight = useRef<Vector3 | null>(null);
-  const tween = useRef<Tween | null>(null);
+  const flying = useRef<Flight | null>(null);
+  // Thời điểm của khung hình trước trong lúc máy quay đang chuyển động; null = đang đứng yên.
+  const lastFrame = useRef<number | null>(null);
   const fitKey = `${size.width}x${size.height}|${insets.top},${insets.right},${insets.bottom},${insets.left}|${campus.bounds.width}x${campus.bounds.depth}`;
 
   useEffect(() => invalidate(), [fitKey, invalidate]);
@@ -181,14 +182,14 @@ function CameraRig({
     if (!orbit) return;
     const stop = () => {
       motion.current = STILL;
-      tween.current = null;
+      flying.current = null;
     };
     orbit.addEventListener("start", stop);
     return () => orbit.removeEventListener("start", stop);
   }, [controls]);
   useEffect(() => {
     const go = (next: Partial<Motion>) => {
-      tween.current = null;
+      flying.current = null;
       motion.current = { ...motion.current, ...next };
       invalidate();
     };
@@ -234,24 +235,34 @@ function CameraRig({
     // Đối tượng vừa được chọn: bay tới và phóng gần hơn mức vừa cả khuôn viên (không thu nhỏ nếu người dùng đang phóng to hơn).
     if (pendingFlight.current) {
       const toZoom = clamp(Math.max(camera.zoom, fit.current.zoom * 1.55), MIN_ZOOM, MAX_ZOOM);
-      tween.current = { from: orbit.target.clone(), to: pendingFlight.current, fromZoom: camera.zoom, toZoom, start: performance.now() };
+      const previous = flying.current;
+      flying.current = { to: pendingFlight.current, toZoom, velocity: previous?.velocity ?? new Vector3(), zoomVelocity: previous?.zoomVelocity ?? 0 };
       motion.current = { ...motion.current, target: null, zoom: null };
       pendingFlight.current = null;
     }
-    const flying = tween.current;
-    if (flying) {
-      const k = animate ? clamp((performance.now() - flying.start) / FLIGHT_MS, 0, 1) : 1;
-      const eased = easeInOut(k);
-      const step = flying.from.clone().lerp(flying.to, eased).sub(orbit.target);
+    const now = performance.now();
+    const seconds = frameSeconds(lastFrame.current, now);
+    const trip = flying.current;
+    if (trip) {
+      const x = springStep(orbit.target.x, trip.to.x, trip.velocity.x, FLIGHT_STIFFNESS, seconds);
+      const z = springStep(orbit.target.z, trip.to.z, trip.velocity.z, FLIGHT_STIFFNESS, seconds);
+      const zoom = springStep(camera.zoom, trip.toZoom, trip.zoomVelocity, FLIGHT_STIFFNESS, seconds);
+      trip.velocity.set(x.velocity, 0, z.velocity);
+      trip.zoomVelocity = zoom.velocity;
+      const next = new Vector3(x.value, 0, z.value);
+      const arrived =
+        !animate ||
+        (next.distanceTo(trip.to) < 0.02 && trip.velocity.length() < 0.2 && Math.abs(trip.toZoom - zoom.value) < 0.02 && Math.abs(zoom.velocity) < 0.2);
+      const step = (arrived ? trip.to : next).clone().sub(orbit.target);
       camera.position.add(step);
       orbit.target.add(step);
-      camera.zoom = flying.fromZoom + (flying.toZoom - flying.fromZoom) * eased;
+      camera.zoom = arrived ? trip.toZoom : clamp(zoom.value, MIN_ZOOM, MAX_ZOOM);
       camera.updateProjectionMatrix();
-      if (k >= 1) tween.current = null;
+      if (arrived) flying.current = null;
     }
 
     const move = motion.current;
-    const ease = animate ? 0.16 : 1;
+    const ease = animate ? dampFactor(CAMERA_DAMPING, seconds) : 1;
     if (move.target) {
       const step = move.target.clone().sub(orbit.target);
       const arrived = step.length() < 0.03 || !animate;
@@ -284,7 +295,9 @@ function CameraRig({
     }
     orbit.update();
     const { offset, zoom, target } = motion.current;
-    if (offset || zoom !== null || target || tween.current) state.invalidate();
+    const moving = offset !== null || zoom !== null || target !== null || flying.current !== null;
+    lastFrame.current = moving ? now : null;
+    if (moving) state.invalidate();
   });
   return null;
 }

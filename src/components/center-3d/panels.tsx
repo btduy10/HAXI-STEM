@@ -47,9 +47,7 @@ export function Kpis({ items, className }: { items: StageKpi[]; className?: stri
                   "–"
                 ) : (
                   <>
-                    {/* Hiệu ứng đếm chỉ làm việc với số nguyên (tỉ lệ có phần thập phân ghi thẳng) và chỉ chạy lúc gắn: số đổi sau khi
-                        dữ liệu được làm mới thì gắn lại để hiện số mới. */}
-                    {Number.isInteger(item.value) ? <CountUp key={item.value} value={item.value} /> : item.value}
+                    <CountUp value={item.value} />
                     {item.suffix && <span className="text-lg">{item.suffix}</span>}
                   </>
                 )}

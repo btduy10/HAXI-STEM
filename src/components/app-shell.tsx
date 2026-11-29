@@ -263,7 +263,7 @@ function NavLinks({ items, onNavigate, rail }: { items: NavEntry[]; onNavigate?:
       <span
         ref={pillRef}
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 rounded-full bg-sidebar-primary opacity-0 shadow-[0_6px_16px_-8px_var(--sidebar-primary)] transition-transform duration-300 ease-out motion-reduce:transition-none"
+        className="pointer-events-none absolute top-0 left-0 rounded-full bg-sidebar-primary opacity-0 shadow-[0_6px_16px_-8px_var(--sidebar-primary)] transition-transform duration-(--duration-ui) ease-out motion-reduce:transition-none"
       />
       {items.map((entry) =>
         !isGroup(entry) ? (
