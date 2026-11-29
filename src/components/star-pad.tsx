@@ -78,7 +78,7 @@ export function StarPad({
   }
 
   return (
-    <div className="grid gap-4 pb-24">
+    <div className="grid gap-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">Chạm để chọn từng em, một nhóm hoặc cả lớp.</p>
         <Button
@@ -159,7 +159,7 @@ export function StarPad({
         )}
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-3 md:left-(--sidebar-w)">
+      <div className="bottom-bar border-t bg-background/95 md:left-(--sidebar-w)">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">Đã chọn {selected.size} học viên</p>
           <Button className="h-11 px-5" disabled={selected.size === 0} onClick={() => setPicking(true)}>
@@ -169,7 +169,7 @@ export function StarPad({
       </div>
 
       <Dialog open={picking} onOpenChange={setPicking}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem-2*env(safe-area-inset-bottom,0px))] overflow-y-auto overscroll-contain sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Ghi sao cho {selected.size} học viên</DialogTitle>
             <DialogDescription>Mỗi học viên bị trừ tối đa {maxDeduction} sao trong một buổi.</DialogDescription>

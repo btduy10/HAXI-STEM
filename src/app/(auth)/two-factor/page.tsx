@@ -53,6 +53,8 @@ export default function TwoFactorPage() {
               key={useBackup ? "backup" : "totp"}
               inputMode={useBackup ? "text" : "numeric"}
               autoComplete="one-time-code"
+              autoCapitalize="none"
+              autoCorrect="off"
               autoFocus
               required
               className="h-11 text-center text-lg tracking-widest"

@@ -218,6 +218,50 @@
   h3 {
     @apply font-semibold tracking-tight;
   }
+  /* Màn hình cảm ứng: chạm là nhận ngay (không chờ chạm đúp để phóng to), giữ lâu không bôi đen chữ trên nút. */
+  a,
+  button,
+  label,
+  select,
+  summary,
+  input,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+  button,
+  summary,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Trình duyệt không còn tô xám khi chạm (preflight đã tắt) và không có rê chuột: mờ đi ngay lúc ngón tay đặt xuống. */
+  @media (pointer: coarse) {
+    :where(a, button, summary, [role="button"], [role="tab"]):active {
+      opacity: 0.7;
+    }
+  }
+  /* Đang có dữ liệu chưa lưu hoặc đang mở hộp thoại: kéo xuống không tải lại trang, tránh mất phần đã nhập. */
+  html:has([data-unsaved], [data-slot="dialog-content"], [data-slot="sheet-content"]) {
+    overscroll-behavior-y: none;
+  }
+}
+/* Vùng cuộn ngang (bảng rộng, dải tab): cuộn hết cỡ thì dừng, không thành cử chỉ lùi trang. */
+@layer components {
+  .overflow-x-auto {
+    overscroll-behavior-x: contain;
+  }
+}
+/* Thanh nút cố định ở đáy (Lưu điểm danh, Ghi sao): chừa vạch Home của iPhone. */
+@utility bottom-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 /*

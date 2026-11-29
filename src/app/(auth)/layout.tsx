@@ -1,4 +1,8 @@
+import type { Viewport } from "next";
 import { BrandLogo } from "@/components/brand-logo";
+
+// Trang đăng nhập không có thanh trên màu trắng: màu thanh trạng thái theo đỉnh của nền (utility app-bg).
+export const viewport: Viewport = { themeColor: "#84c2b9" };
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (

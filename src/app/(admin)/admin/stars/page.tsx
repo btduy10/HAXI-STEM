@@ -62,7 +62,7 @@ async function CriteriaTab({ actor, admin }: TabProps & { admin: boolean }) {
   const criteria = await listCriteria(actor, false);
   const fields: Field[] = [
     { name: "name", label: "Tên tiêu chí", required: true },
-    { name: "stars", label: "Số sao", type: "number", required: true, hint: "Số dương = thưởng, số âm = trừ sao." },
+    { name: "stars", label: "Số sao", type: "number", keyboard: "signed", required: true, hint: "Số dương = thưởng, số âm = trừ sao." },
     { name: "active", label: "Trạng thái", type: "select", required: true, options: ACTIVE_OPTIONS, defaultValue: "true" },
   ];
   return (

@@ -47,7 +47,7 @@ export function LoginForm() {
           )}
           <div className="grid gap-2">
             <Label htmlFor="username">Tên đăng nhập</Label>
-            <Input id="username" name="username" autoComplete="username" autoCapitalize="none" required className="h-11" />
+            <Input id="username" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" required className="h-11" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Mật khẩu</Label>

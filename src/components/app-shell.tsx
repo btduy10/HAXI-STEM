@@ -316,14 +316,14 @@ export function AppShell({
 
   return (
     // --sidebar-w: bề rộng thanh điều hướng ở từng mốc; thanh Lưu cố định của trang Điểm danh/Chấm sao dựa vào biến này.
-    <div className="flex min-h-dvh flex-col md:flex-row md:[--sidebar-w:4.5rem]">
+    <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right,0px)] max-md:pb-[env(safe-area-inset-bottom,0px)] max-md:pl-[env(safe-area-inset-left,0px)] md:flex-row md:[--sidebar-w:calc(4.5rem+env(safe-area-inset-left,0px))]">
       <Sheet handle={menu}>
         {/* Rộng 12rem (nửa bề rộng cũ ở máy tính): vừa đủ cho tên mục dài nhất, bớt che nội dung. */}
-        <SheetContent side="left" className="gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-48">
+        <SheetContent side="left" className="gap-0 border-sidebar-border bg-sidebar p-0 pl-[env(safe-area-inset-left,0px)] text-sidebar-foreground data-[side=left]:w-[calc(12rem+env(safe-area-inset-left,0px))]">
           <SheetHeader className="p-0">
             {/* Logo có chữ màu navy nên phần đầu menu giữ nền trắng. */}
             <SheetTitle>
-              <div className="flex items-center gap-2 bg-white py-2.5 pr-10 pl-3 text-foreground">
+              <div className="flex items-center gap-2 bg-white pt-[calc(0.625rem+env(safe-area-inset-top,0px))] pr-10 pb-2.5 pl-3 text-foreground">
                 <span className="shrink-0">
                   <BrandLogo height={44} />
                 </span>
@@ -335,14 +335,14 @@ export function AppShell({
               </div>
             </SheetTitle>
           </SheetHeader>
-          <div className="sidebar-scroll flex-1 overflow-y-auto">
+          <div className="sidebar-scroll flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom,0px)]">
             <NavLinks items={items} onNavigate={() => menu.close()} />
           </div>
         </SheetContent>
       </Sheet>
 
       {/* z-40: khung của nút tài khoản phải nằm trên thanh trên của trang Tổng quan (z-30) ở ngay bên dưới. */}
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b bg-white px-3 md:hidden print:hidden">
+      <header className="sticky top-0 z-40 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 border-b bg-white px-3 pt-[env(safe-area-inset-top,0px)] md:hidden print:hidden">
         <SheetTrigger handle={menu} render={<Button variant="ghost" size="icon" aria-label="Mở menu" />}>
           <MenuIcon />
         </SheetTrigger>
@@ -356,7 +356,7 @@ export function AppShell({
         Dải icon dùng cho mọi trang từ 768px. Từ mốc này chỉ trang Tổng quan có thanh trên (logo, nút tài khoản để đổi mật khẩu
         và đăng xuất); các trang khác dành trọn chiều cao cho nội dung.
       */}
-      <aside className="glass-sidebar sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col text-sidebar-foreground md:flex print:hidden">
+      <aside className="glass-sidebar sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col pl-[env(safe-area-inset-left,0px)] text-sidebar-foreground md:flex print:hidden">
         <div className="grid p-2 pb-0">
           <SheetTrigger handle={menu} aria-label="Mở menu" className={cn(itemClass, railItemClass, "hover:bg-sidebar-accent")}>
             <MenuIcon className="size-5" aria-hidden />

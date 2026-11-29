@@ -17,7 +17,7 @@ export function PasswordInput({ className, ...props }: Omit<React.ComponentProps
 
   return (
     <div className="relative">
-      <Input {...props} type={visible ? "text" : "password"} className={cn("pr-12", className)} />
+      <Input {...props} type={visible ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} className={cn("pr-12", className)} />
       <button
         type="button"
         aria-label="Nhấn giữ để xem nội dung đã nhập"

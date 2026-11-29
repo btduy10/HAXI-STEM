@@ -38,7 +38,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/admin/s
   return (
     <div className="grid gap-4">
       <form className="flex gap-2" role="search">
-        <Input name="q" defaultValue={q} placeholder="Tìm theo tên hoặc mã…" aria-label="Tìm học viên" className="h-10" />
+        <Input name="q" enterKeyHint="search" defaultValue={q} placeholder="Tìm theo tên hoặc mã…" aria-label="Tìm học viên" className="h-10" />
         <Button type="submit" variant="outline" className="h-10">
           Tìm
         </Button>

@@ -108,6 +108,7 @@ export function TopBar({
         <input
           ref={input}
           type="search"
+          enterKeyHint="search"
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -119,7 +120,7 @@ export function TopBar({
           }}
           aria-label={searchLabel}
           placeholder={searchPlaceholder}
-          className="h-10 w-full rounded-full border bg-background pr-10 pl-9 text-sm outline-none placeholder:text-ink-soft focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/40"
+          className="h-10 w-full rounded-full border bg-background pr-10 pl-9 text-base outline-none md:pointer-fine:text-sm placeholder:text-ink-soft focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/40"
         />
         <kbd className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border bg-card px-1.5 text-xs text-ink-soft" aria-hidden>
           /

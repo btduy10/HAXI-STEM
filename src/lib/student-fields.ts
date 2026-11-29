@@ -15,7 +15,7 @@ export function studentFields({ privateInfo }: { privateInfo: boolean }): Field[
     { name: "gender", label: "Giới tính", type: "select", options: toOptions(LABELS.gender) },
     { name: "schoolGrade", label: "Khối lớp (1–12)", type: "number" },
     { name: "guardianName", label: "Phụ huynh" },
-    { name: "phone", label: "Điện thoại liên hệ" },
+    { name: "phone", label: "Điện thoại liên hệ", keyboard: "tel" },
     { name: "status", label: "Trạng thái", type: "select", required: true, options: toOptions(LABELS.studentStatus), defaultValue: "active" },
     { name: "note", label: "Ghi chú", type: "textarea" },
   ];

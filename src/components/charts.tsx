@@ -47,7 +47,7 @@ function Tip({ children, className }: { children: React.ReactNode; className?: s
     <span
       role="tooltip"
       className={cn(
-        "pointer-events-none absolute z-10 hidden w-max max-w-56 rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block",
+        "pointer-events-none absolute z-10 hidden w-max max-w-56 rounded-md border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block pointer-coarse:group-focus:block",
         className,
       )}
     >

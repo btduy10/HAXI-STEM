@@ -23,6 +23,8 @@ export type Field = {
   defaultValue?: string;
   /** Gợi ý cho ô gõ tự do (vd. các loại đã nhập trước đó); người dùng vẫn gõ được giá trị khác. */
   suggestions?: string[];
+  /** Bàn phím ảo của ô chữ; "signed": ô số nhận cả số âm (bàn phím số thường của iPhone không có dấu trừ). */
+  keyboard?: "tel" | "email" | "username" | "signed";
 };
 
 export type ActionFn = (input: unknown) => Promise<{ ok: true; data: unknown } | { ok: false; error: string; fieldErrors?: Record<string, string> }>;
@@ -51,8 +53,15 @@ function reformatMoney(input: HTMLInputElement) {
   input.setSelectionRange(caret, caret);
 }
 
+function keyboardProps({ type, keyboard }: Field) {
+  if (keyboard === "tel") return { inputMode: "tel" as const };
+  if (keyboard === "email") return { inputMode: "email" as const, autoCapitalize: "none", autoCorrect: "off" };
+  if (keyboard === "username") return { autoCapitalize: "none", autoCorrect: "off", spellCheck: false };
+  return { inputMode: type === "number" && keyboard !== "signed" ? ("numeric" as const) : undefined };
+}
+
 export const selectClass =
-  "h-11 w-full rounded-xl border border-input bg-white/80 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
+  "h-11 w-full rounded-xl border border-input bg-white/80 px-3 text-base outline-none md:pointer-fine:text-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
 
 export function FormDialog({
   open,
@@ -125,7 +134,7 @@ export function FormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[calc(100dvh-2rem-2*env(safe-area-inset-bottom,0px))] overflow-y-auto overscroll-contain sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
@@ -182,7 +191,7 @@ export function FormDialog({
                     <Input
                       {...common}
                       type={field.type ?? "text"}
-                      inputMode={field.type === "number" ? "numeric" : undefined}
+                      {...keyboardProps(field)}
                       autoComplete="off"
                       list={field.suggestions?.length ? `${id}-list` : undefined}
                       className="h-11"

@@ -58,7 +58,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
       .filter((t) => t.id === keepId || !linked.has(t.id))
       .map((t) => ({ value: t.id, label: `${t.code} – ${t.fullName}` }));
   const accountFields = (keepId: string | null): Field[] => [
-    { name: "username", label: "Tên đăng nhập", required: true },
+    { name: "username", label: "Tên đăng nhập", required: true, keyboard: "username" },
     { name: "name", label: "Tên hiển thị", required: true },
     { name: "role", label: "Vai trò", type: "select", required: true, options: roleChoices, hint: ROLE_HINT },
     { name: "teacherId", label: "Giáo viên gắn kèm", type: "select", options: teacherOptions(keepId) },
@@ -196,7 +196,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
       </div>
 
       <form className="flex flex-col gap-2 sm:flex-row" role="search">
-        <Input name="q" defaultValue={paramText(params.q)} placeholder="Tìm theo tên đăng nhập, tên hiển thị…" aria-label="Tìm tài khoản" className="h-10 sm:max-w-sm" />
+        <Input name="q" enterKeyHint="search" defaultValue={paramText(params.q)} placeholder="Tìm theo tên đăng nhập, tên hiển thị…" aria-label="Tìm tài khoản" className="h-10 sm:max-w-sm" />
         <AutoSubmitSelect name="role" defaultValue={roleFilter} aria-label="Lọc theo vai trò" className="h-10 sm:max-w-56">
           <option value="">Tất cả vai trò</option>
           {roleChoices.map((r) => (

@@ -85,7 +85,7 @@ export function AttendanceSheet({
   }
 
   return (
-    <div className="grid gap-3 pb-24">
+    <div data-unsaved={(dirty && !readOnly) || undefined} className="grid gap-3 pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
       {blockedReason && (
         <Alert>
           <AlertDescription>{blockedReason}</AlertDescription>
@@ -213,7 +213,7 @@ export function AttendanceSheet({
         />
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-3 md:left-(--sidebar-w)">
+      <div className="bottom-bar border-t bg-background/95 md:left-(--sidebar-w)">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
           <p className="min-w-0 text-xs text-muted-foreground">
             {counts.map((c) => `${c.label}: ${c.count}`).join(" · ")}

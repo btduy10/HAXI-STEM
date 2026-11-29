@@ -117,7 +117,7 @@ export default async function TuitionPage({ searchParams }: PageProps<"/admin/tu
             </option>
           ))}
         </AutoSubmitSelect>
-        <Input name="q" defaultValue={q} placeholder="Tìm mã hoặc tên học viên" aria-label="Tìm học viên" className="h-10" />
+        <Input name="q" enterKeyHint="search" defaultValue={q} placeholder="Tìm mã hoặc tên học viên" aria-label="Tìm học viên" className="h-10" />
         <Button type="submit" variant="outline" className="h-10">
           Tìm
         </Button>

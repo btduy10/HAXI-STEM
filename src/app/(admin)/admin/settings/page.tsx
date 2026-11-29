@@ -78,7 +78,7 @@ export default async function SettingsPage() {
             fields={[
               { name: "name", label: "Tên trung tâm", required: true },
               { name: "address", label: "Địa chỉ" },
-              { name: "phone", label: "Điện thoại" },
+              { name: "phone", label: "Điện thoại", keyboard: "tel" },
               { name: "bank", label: "Thông tin chuyển khoản", type: "textarea", hint: "Vd. ngân hàng, số tài khoản, chủ tài khoản." },
             ]}
             initial={center}

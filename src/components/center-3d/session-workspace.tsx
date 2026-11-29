@@ -83,7 +83,7 @@ export function SessionWorkspace({
 
         {/* Hai component gốc có thanh nút cố định ở đáy màn hình: khung này (có transform) giữ thanh đó nằm trong ngăn kéo. */}
         <div className="relative min-h-0 flex-1 [transform:translateZ(0)]" style={{ "--sidebar-w": "0px" } as CSSProperties}>
-          <div className="h-full overflow-y-auto p-4">
+          <div className="h-full overflow-y-auto overscroll-contain p-4">
             {remote.error ? (
               <ErrorNote message={remote.error} onRetry={remote.retry} />
             ) : !data ? (

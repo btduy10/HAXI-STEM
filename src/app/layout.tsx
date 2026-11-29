@@ -19,7 +19,16 @@ export const metadata: Metadata = {
   description: "Hệ thống quản lý Trung tâm Robotics",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+// viewportFit "cover" để các khoảng env(safe-area-inset-*) có giá trị trên máy tai thỏ; resizes-content để bàn phím ảo (Android)
+// đẩy hộp thoại và thanh Lưu lên thay vì che mất. Giao diện chỉ có bản sáng; themeColor khớp thanh trên cùng màu trắng.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
+  colorScheme: "only light",
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // CSP dùng nonce theo từng request nên mọi trang phải render động.
@@ -29,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AppBackground />
         {children}
-        <Toaster position="top-center" richColors />
+        <Toaster position="top-center" richColors mobileOffset={{ top: "calc(16px + env(safe-area-inset-top, 0px))" }} />
       </body>
     </html>
   );

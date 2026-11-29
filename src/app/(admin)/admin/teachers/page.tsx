@@ -12,8 +12,8 @@ const fields: Field[] = [
   { name: "code", label: "Mã GV", required: true },
   { name: "fullName", label: "Họ tên", required: true },
   { name: "shortName", label: "Tên viết tắt", hint: "Hiển thị trên Thời khóa biểu cho gọn; để trống thì dùng họ tên." },
-  { name: "phone", label: "Điện thoại" },
-  { name: "email", label: "Email" },
+  { name: "phone", label: "Điện thoại", keyboard: "tel" },
+  { name: "email", label: "Email", keyboard: "email" },
   { name: "status", label: "Trạng thái", type: "select", required: true, options: toOptions(LABELS.teacherStatus), defaultValue: "active" },
 ];
 
