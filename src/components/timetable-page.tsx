@@ -87,9 +87,10 @@ export async function TimetablePage({
       : `Tháng ${Number(date.slice(5, 7))}/${date.slice(0, 4)}`;
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold sm:text-2xl">{title}</h1>
+    <div className="timetable-page">
+      {/* Từ 1024px phần đầu gom còn hai hàng để cả lưới vừa một màn hình (xem utility timetable-page). */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-4 lg:flex lg:gap-3">
+        <h1 className="text-xl font-semibold sm:text-2xl lg:-order-2 lg:mr-auto lg:shrink-0 lg:text-xl">{title}</h1>
         <div className="flex glass-solid rounded-full border p-1 text-sm">
           {(["week", "month"] as const).map((v) => (
             <Link
@@ -102,67 +103,69 @@ export async function TimetablePage({
             </Link>
           ))}
         </div>
+
+        {options && (
+          <form className="col-span-2 grid gap-2 sm:grid-cols-4 lg:-order-1 lg:min-w-0 lg:flex-1 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+            <input type="hidden" name="view" value={view} />
+            <input type="hidden" name="date" value={date} />
+            <select name="teacherId" defaultValue={filters.teacherId} aria-label="Lọc theo giáo viên" className={selectClass}>
+              <option value="">Tất cả giáo viên</option>
+              {teacherList.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.fullName}
+                </option>
+              ))}
+            </select>
+            <select name="classId" defaultValue={filters.classId} aria-label="Lọc theo lớp" className={selectClass}>
+              <option value="">Tất cả lớp</option>
+              {options[0].map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code} – {c.name}
+                </option>
+              ))}
+            </select>
+            <select name="roomId" defaultValue={filters.roomId} aria-label="Lọc theo phòng" className={selectClass}>
+              <option value="">Tất cả phòng</option>
+              {options[1].map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            <Button type="submit" variant="outline" className="h-11 lg:px-6">
+              Lọc
+            </Button>
+          </form>
+        )}
       </div>
 
-      {options && (
-        <form className="grid gap-2 sm:grid-cols-4">
-          <input type="hidden" name="view" value={view} />
-          <input type="hidden" name="date" value={date} />
-          <select name="teacherId" defaultValue={filters.teacherId} aria-label="Lọc theo giáo viên" className={selectClass}>
-            <option value="">Tất cả giáo viên</option>
-            {teacherList.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.fullName}
-              </option>
-            ))}
-          </select>
-          <select name="classId" defaultValue={filters.classId} aria-label="Lọc theo lớp" className={selectClass}>
-            <option value="">Tất cả lớp</option>
-            {options[0].map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.code} – {c.name}
-              </option>
-            ))}
-          </select>
-          <select name="roomId" defaultValue={filters.roomId} aria-label="Lọc theo phòng" className={selectClass}>
-            <option value="">Tất cả phòng</option>
-            {options[1].map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="outline" className="h-11">
-            Lọc
-          </Button>
-        </form>
-      )}
-
-      <div className="flex items-center justify-between gap-2">
-        <LinkButton variant="outline" size="icon-lg" aria-label="Trước" href={href({ date: step(-1) })}>
-          <ChevronLeftIcon />
-        </LinkButton>
-        <div className="flex min-w-0 flex-col items-center text-sm">
-          <span className="font-medium">{heading}</span>
-          <Link href={href({ date: today })} className="text-muted-foreground underline-offset-2 hover:underline">
-            Hôm nay
-          </Link>
+      <div className="grid gap-4 lg:flex lg:items-center lg:gap-x-4">
+        <div className="flex items-center justify-between gap-2 lg:shrink-0">
+          <LinkButton variant="outline" size="icon-lg" aria-label="Trước" href={href({ date: step(-1) })}>
+            <ChevronLeftIcon />
+          </LinkButton>
+          <div className="flex min-w-0 flex-col items-center text-sm">
+            <span className="font-medium">{heading}</span>
+            <Link href={href({ date: today })} className="text-muted-foreground underline-offset-2 hover:underline">
+              Hôm nay
+            </Link>
+          </div>
+          <LinkButton variant="outline" size="icon-lg" aria-label="Sau" href={href({ date: step(1) })}>
+            <ChevronRightIcon />
+          </LinkButton>
         </div>
-        <LinkButton variant="outline" size="icon-lg" aria-label="Sau" href={href({ date: step(1) })}>
-          <ChevronRightIcon />
-        </LinkButton>
-      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ExportLinks
-          label="Xuất khoảng đang xem"
-          baseHref={`/api/export/timetable?${new URLSearchParams({ from: range.from, to: range.to, ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) })}`}
-        />
-        {/* Buổi học sinh theo từng tuần: bổ sung buổi tuần sau cho mọi lớp đang mở theo lịch mẫu, rồi mở tuần đó. */}
-        {options && canAdd && <GenerateSessionsButton />}
-      </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:order-1 lg:ml-auto lg:shrink-0">
+          <ExportLinks
+            label="Xuất khoảng đang xem"
+            baseHref={`/api/export/timetable?${new URLSearchParams({ from: range.from, to: range.to, ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) })}`}
+          />
+          {/* Buổi học sinh theo từng tuần: bổ sung buổi tuần sau cho mọi lớp đang mở theo lịch mẫu, rồi mở tuần đó. */}
+          {options && canAdd && <GenerateSessionsButton />}
+        </div>
 
-      <TeacherLegend entries={legend} />
+        <TeacherLegend entries={legend} />
+      </div>
 
       {view === "week" ? (
         options && canAdd ? (
@@ -175,7 +178,7 @@ export async function TimetablePage({
               rooms: options[1].map((r) => ({ value: r.id, label: `${r.name} (${r.capacity} chỗ)` })),
             }}
           >
-            <p className="text-sm text-muted-foreground">Bấm dấu + ở một ô để xếp tay một buổi học vào ngày và ca đó.</p>
+            <p className="text-sm text-muted-foreground lg:hidden">Bấm dấu + ở một ô để xếp tay một buổi học vào ngày và ca đó.</p>
             <WeekView sessions={sessions} date={date} slots={slots} hrefOf={sessionHref} today={today} shadeOf={shadeOf} />
           </ManualScheduler>
         ) : (

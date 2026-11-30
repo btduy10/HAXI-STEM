@@ -163,13 +163,13 @@ function SessionChip({ session, href, shade }: { session: TimetableSession; href
       data-timetable-only={session.timetableOnly || undefined}
       style={session.status === "cancelled" ? undefined : shadeStyle(shade, 0.3)}
       className={cn(
-        "relative block min-w-0 overflow-hidden rounded-md border px-1.5 py-1 text-xs leading-tight",
+        "relative block min-w-0 overflow-hidden rounded-md border px-[0.5em] py-[0.3em] leading-tight",
         session.status === "cancelled" ? "text-muted-foreground line-through hover:bg-muted" : "glass-chip glass-lift",
         session.kind === "makeup" && "border-dashed",
       )}
     >
-      {session.status === "done" && <DoneTick className="absolute top-0.5 right-0.5" />}
-      <span className={cn("block truncate", session.status === "done" && "pr-4")}>
+      {session.status === "done" && <DoneTick className="absolute top-0.5 right-0.5 size-[1.15em]" />}
+      <span className={cn("block truncate", session.status === "done" && "pr-[1.3em]")}>
         <span className="font-medium tabular-nums">{formatTime(session.startTime)}</span> {session.classCode}
       </span>
       <span className={cn("block truncate", shade && session.status !== "cancelled" ? "text-foreground/80" : "text-muted-foreground")}>
@@ -180,6 +180,11 @@ function SessionChip({ session, href, shade }: { session: TimetableSession; href
     </Tile>
   );
 }
+
+// Chiều cao (em) của các phần trong lưới, dùng để tính cỡ chữ cho lưới vừa màn hình (utility timetable-fit).
+const FIT = { head: 2.7, row: 3.6, chip: 3.4, gap: 0.3, cell: 0.6 };
+/** Chiều cao một hàng của lưới tuần theo số buổi ở ô đông nhất. */
+const rowUnits = (chips: number) => Math.max(FIT.row, chips * (FIT.chip + FIT.gap) + FIT.cell);
 
 /** Tuần: di động hiển thị theo ngày; màn hình rộng hiển thị lưới thứ × ca. */
 export function WeekView({
@@ -213,6 +218,11 @@ export function WeekView({
   const rowOf = (s: TimetableSession) => (s.timeSlotId && toneBySlot.has(s.timeSlotId) ? s.timeSlotId : "other");
   const toneOf = (s: TimetableSession) => toneBySlot.get(s.timeSlotId ?? "") ?? shiftTone(null);
   const hasOther = sessions.some((s) => rowOf(s) === "other");
+  const shownRows = rows.filter((r) => r.key !== "other" || hasOther);
+  const fitUnits = shownRows.reduce(
+    (sum, row) => sum + rowUnits(Math.max(...days.map((day) => sessions.filter((s) => s.date === day && rowOf(s) === row.key).length))),
+    FIT.head,
+  );
 
   return (
     <>
@@ -235,52 +245,61 @@ export function WeekView({
         })}
       </div>
 
-      <div className="glass-panel hidden overflow-x-auto rounded-xl border md:block">
-        <table className="w-full table-fixed border-collapse text-sm">
+      <div data-timetable-grid className="glass-panel timetable-fit hidden overflow-x-auto rounded-xl border md:block" style={{ "--fit-units": fitUnits } as CSSProperties}>
+        <table className="w-full table-fixed border-collapse">
           <thead>
             <tr className="bg-linear-to-b from-white/80 to-muted">
-              <th className="w-24 border-b p-2 text-center font-medium">Ca</th>
+              <th className="w-24 lg:w-26 border-b p-2 text-center text-[1.15em] leading-tight font-medium lg:p-[0.4em]">Ca</th>
               {days.map((day) => (
-                <th key={day} className={cn("border-b border-l p-2 text-center font-medium", day === today && "bg-primary/10")}>
+                <th key={day} className={cn("border-b border-l p-2 text-center text-[1.15em] leading-tight font-medium lg:p-[0.4em]", day === today && "bg-primary/10")}>
                   {WEEKDAY_SHORT[isoWeekday(day)]} <span className="font-normal text-muted-foreground">{formatDate(day).slice(0, 5)}</span>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows
-              .filter((r) => r.key !== "other" || hasOther)
-              .map((row) => (
-                <tr key={row.key} className="align-top">
-                  <th data-tone={row.tone} className={cn("border-b p-2 text-left font-medium", TONE_ROW[row.tone])}>
+            {shownRows.map((row) => (
+              <tr key={row.key} className="align-top">
+                <th data-tone={row.tone} className={cn("border-b p-2 text-left leading-tight font-medium lg:px-2 lg:py-[0.3em]", TONE_ROW[row.tone])}>
+                  <span title={row.label} className="block text-[1.15em] lg:truncate">
                     {row.label}
-                    <span className="block text-xs font-normal text-muted-foreground">{row.hint}</span>
-                  </th>
-                  {days.map((day) => (
+                  </span>
+                  <span className="block font-normal text-muted-foreground lg:truncate">{row.hint}</span>
+                </th>
+                {days.map((day) => {
+                  const items = sessions.filter((s) => s.date === day && rowOf(s) === row.key);
+                  return (
                     <td
                       key={day}
                       // Cột hôm nay phủ sắc xanh ngọc lên trên nền của ca nên vẫn nhận ra ca.
-                      className={cn("border-b border-l p-1", TONE_ROW[row.tone], day === today && "bg-linear-to-b from-primary/8 to-primary/8")}
+                      className={cn("border-b border-l p-1 lg:p-[0.3em]", TONE_ROW[row.tone], day === today && "bg-linear-to-b from-primary/8 to-primary/8")}
                     >
-                      <div className="grid grid-cols-1 gap-1">
-                        {sessions
-                          .filter((s) => s.date === day && rowOf(s) === row.key)
-                          .map((s) => (
-                            <SessionChip key={s.id} session={s} href={hrefOf(s)} shade={shadeOf(s)} />
-                          ))}
+                      {/* Từ 1024px dấu + của ô có buổi nằm bên phải, không chiếm chiều cao của hàng. */}
+                      <div className="grid grid-cols-1 gap-1 lg:flex lg:gap-[0.3em]">
+                        {items.length > 0 && (
+                          <div className="grid min-w-0 grid-cols-1 gap-1 lg:flex-1 lg:gap-[0.3em]">
+                            {items.map((s) => (
+                              <SessionChip key={s.id} session={s} href={hrefOf(s)} shade={shadeOf(s)} />
+                            ))}
+                          </div>
+                        )}
                         {row.key !== "other" && (
                           <AddSessionButton
                             date={day}
                             slotId={row.key}
                             label={`Xếp buổi học ${WEEKDAY_SHORT[isoWeekday(day)]} ${formatDate(day).slice(0, 5)}, ${row.label}`}
-                            className="min-h-7 w-full opacity-60 hover:opacity-100 focus-visible:opacity-100"
+                            className={cn(
+                              "min-h-7 w-full opacity-60 hover:opacity-100 focus-visible:opacity-100 lg:min-h-[2.4em] lg:text-[1em] lg:[&_svg]:size-[1.1em]",
+                              items.length > 0 && "lg:w-[1.4em] lg:shrink-0",
+                            )}
                           />
                         )}
                       </div>
                     </td>
-                  ))}
-                </tr>
-              ))}
+                  );
+                })}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -307,58 +326,64 @@ export function MonthView({
   const gridEnd = addDays(startOfWeek(endOfMonth(date)), 6);
   const days = [...eachDay(gridStart, gridEnd)];
   const month = date.slice(0, 7);
+  const weeks = days.length / 7;
+  // Mỗi tuần cao theo ngày đông nhất (dòng ngày, tối đa 3 buổi; "+n buổi" nằm cùng dòng với ngày); cộng hàng tên thứ.
+  const busiest = Math.max(...days.map((day) => sessions.filter((s) => s.date === day && s.status !== "cancelled").length));
+  const fitUnits = weeks * (2.2 + Math.min(busiest, 3) * 1.8) + 3;
 
   return (
-    <div className="glass-panel overflow-hidden rounded-xl border">
-      <div className="grid grid-cols-7 bg-linear-to-b from-white/80 to-muted text-center text-xs font-medium">
-        {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-          <div key={d} className="p-1.5">
-            {WEEKDAY_SHORT[d]}
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-7">
-        {days.map((day) => {
-          const items = sessions.filter((s) => s.date === day && s.status !== "cancelled");
-          return (
-            <Link
-              key={day}
-              href={dayHref(day)}
-              aria-label={`${formatDate(day)}: ${items.length} buổi học`}
-              className={cn(
-                "flex min-h-14 flex-col gap-0.5 border-t border-l p-1 text-xs first:border-l-0 hover:bg-muted md:min-h-24",
-                !day.startsWith(month) && "bg-muted/30 text-muted-foreground",
-                day === today && "bg-primary/10",
-              )}
-            >
-              <span className={cn("tabular-nums", day === today && "font-bold")}>{Number(day.slice(8))}</span>
-              {items.length > 0 && (
-                <span className="w-fit rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground md:hidden">
-                  {items.length}
-                </span>
-              )}
-              <span className="hidden gap-0.5 md:grid">
-                {items.slice(0, 3).map((s) => {
-                  const shade = shadeOf(s);
-                  return (
-                    <span
-                      key={s.id}
-                      data-timetable-only={s.timetableOnly || undefined}
-                      style={shadeStyle(shade, 0.3)}
-                      className="glass-chip flex min-w-0 items-center gap-1 overflow-hidden rounded border px-1"
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {formatTime(s.startTime)} {s.classCode}
+    <div data-timetable-grid className="glass-panel timetable-fit rounded-xl max-lg:overflow-hidden border" style={{ "--fit-units": fitUnits } as CSSProperties}>
+      <div className="lg:flex lg:flex-col">
+        <div className="grid grid-cols-7 bg-linear-to-b from-white/80 to-muted text-center font-medium">
+          {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+            <div key={d} className="p-1.5 lg:p-[0.4em]">
+              {WEEKDAY_SHORT[d]}
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 lg:flex-1 lg:auto-rows-fr">
+          {days.map((day) => {
+            const items = sessions.filter((s) => s.date === day && s.status !== "cancelled");
+            return (
+              <Link
+                key={day}
+                href={dayHref(day)}
+                aria-label={`${formatDate(day)}: ${items.length} buổi học`}
+                className={cn(
+                  "relative flex min-h-14 flex-col gap-0.5 border-t border-l p-1 first:border-l-0 hover:bg-muted md:min-h-24 lg:min-h-0 lg:gap-[0.15em] lg:px-1 lg:py-[0.2em] lg:leading-[1.35]",
+                  !day.startsWith(month) && "bg-muted/30 text-muted-foreground",
+                  day === today && "bg-primary/10",
+                )}
+              >
+                <span className={cn("tabular-nums", day === today && "font-bold")}>{Number(day.slice(8))}</span>
+                {items.length > 0 && (
+                  <span className="w-fit rounded-full bg-primary px-1.5 text-[10px] font-medium text-primary-foreground md:hidden">
+                    {items.length}
+                  </span>
+                )}
+                <span className="hidden gap-0.5 md:grid lg:gap-[0.15em]">
+                  {items.slice(0, 3).map((s) => {
+                    const shade = shadeOf(s);
+                    return (
+                      <span
+                        key={s.id}
+                        data-timetable-only={s.timetableOnly || undefined}
+                        style={shadeStyle(shade, 0.3)}
+                        className="glass-chip flex min-w-0 items-center gap-1 overflow-hidden rounded border px-1"
+                      >
+                        <span className="min-w-0 flex-1 truncate">
+                          {formatTime(s.startTime)} {s.classCode}
+                        </span>
+                        {s.status === "done" && <DoneTick className="size-3" />}
                       </span>
-                      {s.status === "done" && <DoneTick className="size-3" />}
-                    </span>
-                  );
-                })}
-                {items.length > 3 && <span className="text-muted-foreground">+{items.length - 3} buổi</span>}
-              </span>
-            </Link>
-          );
-        })}
+                    );
+                  })}
+                  {items.length > 3 && <span className="text-muted-foreground lg:absolute lg:top-[0.2em] lg:right-1">+{items.length - 3} buổi</span>}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

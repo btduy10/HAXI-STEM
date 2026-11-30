@@ -49,6 +49,18 @@ test("Giao diện: không tràn ngang ở tablet và màn hình rộng; menu là
     }
   }
 
+  // Laptop: Thời khóa biểu vừa một màn hình, cả trang lẫn lưới đều không phải cuộn.
+  for (const [width, height] of [[1280, 600], [1366, 650], [1536, 730]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const url of ["/admin/timetable", "/admin/timetable?view=month"]) {
+      await page.goto(url);
+      const grid = page.locator("[data-timetable-grid]");
+      await expect(grid).toBeVisible();
+      const rest = await grid.evaluate((el) => [document.documentElement.scrollHeight - window.innerHeight, el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth]);
+      expect(Math.max(...rest), `${url} phải vừa màn hình ${width}x${height}`).toBeLessThanOrEqual(0);
+    }
+  }
+
   // Từ 768px mọi trang dùng cùng một dải icon (Tổng quan và trang thường như nhau, kể cả ở 1280px); mục vẫn bấm được theo tên.
   await page.setViewportSize({ width: 768, height: 900 });
   await page.goto("/admin/dashboard");

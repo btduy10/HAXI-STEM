@@ -387,6 +387,40 @@
     }
   }
 }
+/*
+ * Thời khóa biểu vừa một màn hình laptop (từ 1024px): trang cao đúng phần cửa sổ còn lại (trừ lề của khung nội dung),
+ * lưới lấy hết chỗ dưới hàng nút. Cỡ chữ của lưới tính từ chiều cao đó chia cho --fit-units (chiều cao nội dung tính bằng em),
+ * nên lưới tự thu nhỏ theo màn hình. Chữ không nhỏ hơn 8px: lịch quá dày thì chỉ phần lưới cuộn.
+ */
+@utility timetable-page {
+  display: grid;
+  gap: 1rem;
+  @media (min-width: 64rem) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    height: calc(100dvh - 3rem);
+    min-height: 30rem;
+    margin-block: -0.75rem;
+  }
+  @media (min-width: 80rem) {
+    height: calc(100dvh - 4rem);
+    margin-block: -1rem;
+  }
+}
+@utility timetable-fit {
+  font-size: 0.75rem;
+  @media (min-width: 64rem) {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    container-type: size;
+    & > * {
+      height: 100%;
+      font-size: clamp(8px, calc(100cqh / var(--fit-units)), 0.75rem);
+    }
+  }
+}
 /* Thanh cuộn mảnh trong thanh điều hướng. */
 @utility sidebar-scroll {
   scrollbar-width: thin;
